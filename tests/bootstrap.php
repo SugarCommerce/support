@@ -2,9 +2,9 @@
 /**
  * PHPUnit bootstrap.
  *
- * There is no WordPress to load. Arr touches no WordPress function; for
- * Posts, Terms and Users the core functions they call are stubbed over a
- * small in-memory database in stubs.php.
+ * There is no WordPress to load. Arr touches one WordPress function,
+ * wp_json_encode(); for Posts, Terms and Users the core functions they call
+ * are stubbed over a small in-memory database in stubs.php.
  *
  * @package SugarCommerce\Support
  */

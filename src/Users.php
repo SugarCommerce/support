@@ -208,6 +208,110 @@ final class Users {
 	}
 
 	/**
+	 * The role an account is known by: its first, as core lists them first
+	 * on Users.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param WP_User|null $user The account.
+	 *
+	 * @return string The role's key, such as `editor`; '' for none.
+	 */
+	public static function primary_role( ?WP_User $user ): string {
+		$roles = null !== $user ? array_values( array_filter( array_map( 'strval', (array) $user->roles ) ) ) : array();
+
+		return $roles[0] ?? '';
+	}
+
+	/**
+	 * The site's roles, by key, in the site's language and in alphabetical
+	 * order: what a filter or a select offers.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, string>
+	 */
+	public static function role_options(): array {
+		$names = array_map( 'translate_user_role', wp_roles()->get_names() );
+
+		asort( $names );
+
+		return $names;
+	}
+
+	/**
+	 * Roles kept as keys -- `editor,author`, or a list -- in words, joined:
+	 * "Editor, Author". A key no longer on the site is said as it is.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string|string[] $roles The keys.
+	 *
+	 * @return string '' for none.
+	 */
+	public static function role_names( string|array $roles ): string {
+		$names = wp_roles()->get_names();
+		$keys  = is_array( $roles ) ? $roles : explode( ',', $roles );
+
+		return implode(
+			', ',
+			array_map(
+				static fn( string $key ): string => isset( $names[ $key ] ) ? translate_user_role( $names[ $key ] ) : $key,
+				array_values( array_filter( array_map( static fn( $key ): string => trim( (string) $key ), $keys ) ) )
+			)
+		);
+	}
+
+	/**
+	 * Where an account is edited: their own profile for whoever is signed
+	 * in as them, or for nobody signed in (an email to the account's
+	 * owner); the user editor for anybody else looking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int    $user_id The account; the current user when 0.
+	 * @param string $anchor  Where on the page to land, without `#`; '' for the top.
+	 *
+	 * @return string
+	 */
+	public static function profile_url( int $user_id = 0, string $anchor = '' ): string {
+		$current = get_current_user_id();
+		$user_id = $user_id > 0 ? $user_id : $current;
+
+		$url = 0 === $current || $current === $user_id
+			? get_edit_profile_url( $user_id )
+			: add_query_arg( 'user_id', $user_id, self_admin_url( 'user-edit.php' ) );
+
+		return '' !== $anchor ? $url . '#' . $anchor : $url;
+	}
+
+	/**
+	 * An account's name, for a sentence: its display name, its login when
+	 * it has none, or "a deleted account" for one that is gone.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $identifier Anything find() takes.
+	 *
+	 * @return string '' for no account asked about at all.
+	 */
+	public static function name( mixed $identifier ): string {
+		if ( in_array( $identifier, array( null, '', 0, '0' ), true ) ) {
+			return '';
+		}
+
+		$user = self::find( $identifier );
+
+		if ( null === $user ) {
+			return __( 'a deleted account', 'sugarcommerce' );
+		}
+
+		$name = trim( (string) $user->display_name );
+
+		return '' !== $name ? $name : (string) $user->user_login;
+	}
+
+	/**
 	 * Forget the lookups remembered this request.
 	 *
 	 * @since 1.0.0

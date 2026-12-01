@@ -33,6 +33,7 @@ class Test_WPDB {
 	public string $options  = 'wp_options';
 	public string $postmeta = 'wp_postmeta';
 	public string $prefix   = 'wp_';
+	public array $queries   = [];
 
 	public function esc_like( $text ) {
 		return addcslashes( (string) $text, '_%\\' );
@@ -45,14 +46,25 @@ class Test_WPDB {
 
 		// The backslashes esc_like() added are kept, so the LIKE can tell an
 		// escaped underscore from a wildcard one.
+		// %i is a name, quoted as core's quote_identifier() quotes it: in
+		// backticks, with one inside doubled.
 		foreach ( $args as $arg ) {
-			$query = preg_replace( '/%[sd]/', "'" . str_replace( '\\', '\\\\', (string) $arg ) . "'", (string) $query, 1 );
+			$query = preg_replace_callback(
+				'/%[sdi]/',
+				static fn( array $m ) => '%i' === $m[0]
+					? '`' . str_replace( '`', '``', (string) $arg ) . '`'
+					: "'" . $arg . "'",
+				(string) $query,
+				1
+			);
 		}
 
 		return $query;
 	}
 
 	public function get_col( $query ) {
+		$this->queries[] = (string) $query;
+
 		if ( ! preg_match( "/LIKE '([^']*)'/", (string) $query, $m ) ) {
 			return [];
 		}
@@ -202,8 +214,37 @@ if ( ! function_exists( 'delete_metadata' ) ) {
 }
 
 if ( ! function_exists( 'wp_json_encode' ) ) {
+	// As core's: where json_encode() fails on text that is not UTF-8, the
+	// text is converted, as _wp_json_sanity_check() converts it, and
+	// encoded again.
 	function wp_json_encode( $data, $flags = 0, $depth = 512 ) {
-		return json_encode( $data, $flags, $depth );
+		$json = json_encode( $data, $flags, $depth );
+
+		if ( false !== $json ) {
+			return $json;
+		}
+
+		$convert = static function ( $value ) use ( &$convert ) {
+			if ( is_array( $value ) ) {
+				$out = [];
+
+				foreach ( $value as $key => $item ) {
+					$out[ is_string( $key ) ? $convert( $key ) : $key ] = $convert( $item );
+				}
+
+				return $out;
+			}
+
+			if ( ! is_string( $value ) ) {
+				return $value;
+			}
+
+			$encoding = mb_detect_encoding( $value, mb_detect_order(), true );
+
+			return mb_convert_encoding( $value, 'UTF-8', $encoding ? $encoding : 'UTF-8' );
+		};
+
+		return json_encode( $convert( $data ), $flags, $depth );
 	}
 }
 

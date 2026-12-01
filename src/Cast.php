@@ -54,10 +54,18 @@ final class Cast {
 	public const array SCALARS = [ 'string', 'number', 'integer', 'boolean', 'email', 'url', 'currency', 'country', 'date', 'datetime' ];
 
 	/**
-	 * As a boolean.
+	 * As a boolean: true only for a clear yes.
 	 *
-	 * Wider than PHP's own cast: `"false"`, `"no"` and `"off"` are all false
-	 * here and all true to PHP.
+	 * true, 1, or one of the words for yes -- "1", "true", "yes", "y", "on",
+	 * "t" -- in any case, with space round it. Everything else is false:
+	 * `"false"`, `"no"` and `"off"`, which PHP's cast calls true, and also
+	 * "banana", 2 or an array, which a cast and the old version of this
+	 * both did.
+	 *
+	 * The rule is sugarcommerce/text's Booleans::truthy(), which fields and
+	 * text read a setting with. Support does not depend on text, so this is
+	 * a copy of the same rule, tested with the same table;
+	 * the words are the ones to() reads a Yes/No column with.
 	 *
 	 * @since 1.0.0
 	 *
@@ -66,15 +74,15 @@ final class Cast {
 	 * @return bool
 	 */
 	public static function bool( mixed $value ): bool {
-		if ( is_string( $value ) ) {
-			$value = strtolower( trim( $value ) );
-
-			if ( in_array( $value, array( 'false', 'no', 'off', 'null', '' ), true ) ) {
-				return false;
-			}
+		if ( is_bool( $value ) ) {
+			return $value;
 		}
 
-		return (bool) $value;
+		if ( is_int( $value ) || is_float( $value ) ) {
+			$value = (string) $value;
+		}
+
+		return is_string( $value ) && in_array( strtolower( trim( $value ) ), self::TRUE, true );
 	}
 
 	/**

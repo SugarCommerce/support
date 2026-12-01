@@ -273,6 +273,15 @@ final class ArrTest extends TestCase {
 	}
 
 	/**
+	 * A nested array with text that is not UTF-8 is still written: through
+	 * wp_json_encode(), which converts it, where json_encode() gave up and
+	 * left an empty string.
+	 */
+	public function test_to_string_writes_nested_text_that_is_not_utf8(): void {
+		$this->assertSame( '1,["caf?"]', Arr::to_string( [ 1, [ "caf\xE9" ] ] ) );
+	}
+
+	/**
 	 * sort_by_column tolerates a row without the column.
 	 *
 	 * array_column() skipped such rows, which left the sort column shorter

@@ -128,10 +128,8 @@ final class Cleanup {
 			return 0;
 		}
 
-		// The type is checked against a fixed list before its table name is
-		// interpolated. $wpdb->prepare() cannot parameterise a table name, so
-		// the only safe interpolation is one where the value provably came
-		// from here rather than from a caller.
+		// The four types this is documented for, and no others: 'site' meta
+		// on a network, say, is not a cleanup a single plugin should make.
 		if ( ! in_array( $type, array( 'post', 'user', 'term', 'comment' ), true ) ) {
 			return 0;
 		}
@@ -149,8 +147,8 @@ final class Cleanup {
 		// to find the keys.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- finding names by prefix has no API; nothing is cached because everything found is deleted next.
 		$keys = $wpdb->get_col(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table is from _get_meta_table() after the type was checked against a fixed list above.
-			$wpdb->prepare( "SELECT DISTINCT meta_key FROM {$table} WHERE meta_key LIKE %s", $like )
+			// The table is bound with %i, as the prefix is with %s.
+			$wpdb->prepare( 'SELECT DISTINCT meta_key FROM %i WHERE meta_key LIKE %s', $table, $like )
 		);
 
 		$deleted = 0;

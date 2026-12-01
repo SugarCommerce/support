@@ -193,6 +193,19 @@ $term_id = Terms::id( $name, 'product_cat' ) ?? wp_insert_term( $name, 'product_
 `Posts::reset()`, `Terms::reset()` and `Users::reset()` forget, for tests and long-running imports that rename or
 delete as they go.
 
+## An account in words
+
+```php
+Users::primary_role( $user );           // 'editor' -- the first, as core lists them
+Users::role_options();                  // array( 'administrator' => 'Administrator', … ), translated and sorted
+Users::role_names( 'editor,author' );   // 'Editor, Author'; a role since removed is said as its key
+Users::name( 42 );                      // 'Ada Lovelace', the login without one, 'a deleted account' when gone
+Users::profile_url( 42, 'activity' );   // profile.php for yourself, user-edit.php?user_id=42 for anybody else
+```
+
+`profile_url()` gives `profile.php` when nobody is signed in too: an email to the account's owner links to their own
+profile.
+
 ## Searching
 
 ```php
@@ -244,11 +257,18 @@ was meant to be:
 
 ```php
 Cast::bool( 'false' );                 // false -- PHP says true
+Cast::bool( 'banana' );                // false -- only a clear yes is true
 Cast::int( get_option( 'limit' ), 5 );
 Cast::ids( '[5,"7",0,5]' );            // [5, 7] from a JSON column
 Cast::ids( '5, 7' );                   // [5, 7] from typed text
 Cast::strings( $row->features, 'sanitize_text_field' );
 ```
+
+`Cast::bool()` is true only for a clear yes: true, 1, or `"1"`, `"true"`,
+`"yes"`, `"y"`, `"on"` or `"t"` in any case, with space round it -- the words
+`Cast::to()` reads a Yes/No column with. Anything else is false, `"banana"`
+and `2` included. It is the rule of sugarcommerce/text's `Booleans::truthy()`,
+copied rather than required, since support does not depend on text.
 
 | Method | Keeps | Drops |
 |---|---|---|
@@ -287,7 +307,7 @@ Cast::SCALARS;                                                    // the types i
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later, for `Posts`, `Terms`, `Users`, `Cache` and `Cleanup`; `Arr` is plain PHP
+* WordPress 7.1 or later. `Arr` is plain PHP but for `to_string()`, which writes a nested array with `wp_json_encode()`
 
 ## License
 

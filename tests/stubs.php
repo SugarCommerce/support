@@ -42,6 +42,7 @@ class WP_User {
 	public string $user_email = '';
 	public string $user_nicename = '';
 	public string $display_name = '';
+	public array $roles = [];
 
 	public function __construct( array $fields = [] ) {
 		foreach ( $fields as $k => $v ) {
@@ -65,7 +66,39 @@ class WP_Error {
 /**
  * The stubbed database.
  */
+/** The site's roles, as WP_Roles would have them. */
+final class OU_Roles {
+	public function get_names(): array {
+		return [ 'subscriber' => 'Subscriber', 'editor' => 'Editor', 'administrator' => 'Administrator', 'author' => 'Author' ];
+	}
+}
+
+function wp_roles() {
+	return new OU_Roles();
+}
+
+function translate_user_role( $name ) {
+	return $name;
+}
+
+function get_current_user_id() {
+	return (int) ( $GLOBALS['ou_current_user'] ?? 0 );
+}
+
+function get_edit_profile_url( $user_id = 0 ) {
+	return 'https://example.test/wp-admin/profile.php';
+}
+
+function self_admin_url( $path = '' ) {
+	return 'https://example.test/wp-admin/' . ltrim( (string) $path, '/' );
+}
+
+function add_query_arg( $key, $value, $url ) {
+	return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . $key . '=' . $value;
+}
+
 function ou_reset(): void {
+	$GLOBALS['ou_current_user'] = 0;
 	$GLOBALS['ou_posts'] = [];
 	$GLOBALS['ou_terms'] = [];
 	$GLOBALS['ou_users'] = [];

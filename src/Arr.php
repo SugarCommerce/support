@@ -22,9 +22,9 @@ use Stringable;
  * and turning a key-value map into the `{value, label}` options a select
  * control takes.
  *
- * Pure PHP: nothing here calls a WordPress function, so it can be used and
- * tested anywhere. Every method returns a new array and leaves its input
- * alone.
+ * Plain PHP but for one call: to_string() writes a nested array with
+ * wp_json_encode(), which this library has WordPress for anyway. Every method
+ * returns a new array and leaves its input alone.
  *
  * @since 1.0.0
  */
@@ -523,7 +523,9 @@ final class Arr {
 	 * header.
 	 *
 	 * Numbers and booleans are cast; a nested array is JSON rather than the
-	 * word "Array". For a list a person reads -- "a, b and c" -- use
+	 * word "Array", through wp_json_encode(): text that is not valid UTF-8,
+	 * which makes json_encode() give up and leave nothing, is converted
+	 * first. For a list a person reads -- "a, b and c" -- use
 	 * `SugarCommerce\Text\Text::list()`.
 	 *
 	 * @since 1.0.0
@@ -538,7 +540,7 @@ final class Arr {
 	public static function to_string( array $items, string $delimiter = ',', string $wrapper = '', bool $trim = true ): string {
 		$parts = array_map(
 			static function ( $item ) use ( $wrapper, $trim ): string {
-				$item = is_scalar( $item ) || null === $item ? (string) $item : (string) json_encode( $item );
+				$item = is_scalar( $item ) || null === $item ? (string) $item : (string) wp_json_encode( $item );
 				$item = $trim ? trim( $item ) : $item;
 
 				return $wrapper . $item . $wrapper;

@@ -164,7 +164,7 @@ final class StoredValuesTest extends TestCase {
 	}
 
 	/**
-	 * A stored value reads back as the type it is meant to be.
+	 * A stored value reads back as a yes only when it clearly is one.
 	 *
 	 * Options and meta come back as strings, because that is how they went
 	 * in. The one that catches people is "false" -- a non-empty string, so
@@ -179,22 +179,52 @@ final class StoredValuesTest extends TestCase {
 	}
 
 	/**
+	 * The one rule for a yes, case by case.
+	 *
+	 * Copied from text's BooleansTest, whose Booleans::truthy() this class's
+	 * bool() matches: support does not depend on text, so it keeps its own
+	 * copy of the rule. Change one, change both, and fields' ValueTest.
+	 *
 	 * @return array<string, array{0: mixed, 1: bool}>
 	 */
 	public static function boolProvider(): array {
 		return array(
+			// A clear yes.
+			'true'             => array( true, true ),
+			'one'              => array( 1, true ),
+			'one as a float'   => array( 1.0, true ),
 			'the string one'   => array( '1', true ),
+			'the string true'  => array( 'true', true ),
 			'yes'              => array( 'yes', true ),
-			'on'               => array( 'on', true ),
-			'the string zero'  => array( '0', false ),
-			'empty'            => array( '', false ),
-			'null'             => array( null, false ),
+			'y'                => array( 'y', true ),
+			'on, from a box'   => array( 'on', true ),
+			't'                => array( 't', true ),
+			'Yes, padded'      => array( ' Yes ', true ),
+			'TRUE in caps'     => array( 'TRUE', true ),
 
-			// PHP reads all four of these as true.
+			// A clear no.
+			'false'            => array( false, false ),
+			'zero'             => array( 0, false ),
+			'the string zero'  => array( '0', false ),
 			'the string false' => array( 'false', false ),
-			'the string no'    => array( 'no', false ),
-			'the string off'   => array( 'off', false ),
+			'FALSE in caps'    => array( 'FALSE', false ),
+			'no'               => array( 'no', false ),
+			'n'                => array( 'n', false ),
+			'off'              => array( 'off', false ),
+			'empty'            => array( '', false ),
+			'whitespace'       => array( '   ', false ),
+			'null'             => array( null, false ),
 			'the string null'  => array( 'null', false ),
+
+			// Neither, which is no: a stored value nobody meant as yes.
+			'banana'           => array( 'banana', false ),
+			'any other word'   => array( 'enabled', false ),
+			'two'              => array( 2, false ),
+			'minus one'        => array( -1, false ),
+			'a half'           => array( 0.5, false ),
+			'an empty array'   => array( array(), false ),
+			'an array'         => array( array( 1 ), false ),
+			'an object'        => array( new \stdClass(), false ),
 		);
 	}
 
@@ -296,11 +326,7 @@ final class StoredValuesTest extends TestCase {
 	}
 
 	/**
-	 * A meta type outside the known set deletes nothing.
-	 *
-	 * The table name is interpolated -- $wpdb->prepare() cannot parameterise
-	 * one -- so the only safe interpolation is one where the value provably
-	 * came from this library rather than from a caller.
+	 * A meta type outside the four documented deletes nothing.
 	 */
 	public function test_an_unknown_meta_type_deletes_nothing(): void {
 		$GLOBALS['wp_test_meta']['_myplugin_a'] = 'x';
@@ -311,6 +337,17 @@ final class StoredValuesTest extends TestCase {
 
 		// And the known one works.
 		$this->assertSame( 1, Cleanup::meta( '_myplugin_', 'post' ) );
+	}
+
+	/**
+	 * The meta table is bound with %i, never written into the SQL.
+	 */
+	public function test_the_meta_table_is_bound_as_a_name(): void {
+		$GLOBALS['wp_test_meta']['_myplugin_a'] = 'x';
+
+		Cleanup::meta( '_myplugin_', 'user' );
+
+		$this->assertStringStartsWith( 'SELECT DISTINCT meta_key FROM `wp_usermeta` WHERE', $GLOBALS['wpdb']->queries[0] );
 	}
 
 	/**
