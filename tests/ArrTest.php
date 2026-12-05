@@ -154,6 +154,31 @@ final class ArrTest extends TestCase {
 	}
 
 	/**
+	 * pluck_unique lists a column's values once each, rows without it passed over.
+	 */
+	public function test_pluck_unique_lists_each_value_once(): void {
+		$rows = array(
+			array( 'name' => 'Card' ),
+			array( 'name' => 'PayPal' ),
+			array( 'other' => 'x' ),
+			array( 'name' => 'Card' ),
+			(object) array( 'name' => 'iDEAL' ),
+		);
+
+		$this->assertSame( array( 'Card', 'PayPal', 'iDEAL' ), Arr::pluck_unique( $rows, 'name' ) );
+		$this->assertSame( array( 3, 1 ), Arr::pluck_unique( array( array( 'id' => 3 ), array( 'id' => 1 ), array( 'id' => '3' ) ), 'id' ) );
+		$this->assertSame( array(), Arr::pluck_unique( array(), 'name' ) );
+		$this->assertSame( array(), Arr::pluck_unique( array( array( 'a' => 1 ) ), 'name' ) );
+	}
+
+	/**
+	 * Cast::ids keeps positive whole numbers, each once.
+	 */
+	public function test_ids_from_a_list(): void {
+		$this->assertSame( array( 3, 1, 7 ), \SugarCommerce\Support\Cast::ids( array( '3', 1, 0, '', null, 3, '7', array( 9 ) ) ) );
+	}
+
+	/**
 	 * pluck lifts a column out.
 	 */
 	public function test_pluck_lifts_a_column(): void {

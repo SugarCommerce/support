@@ -109,6 +109,7 @@ A row without the column sorts as `null`, first ascending -- it does not throw.
 Arr::group_by( $orders, 'status' );        // array( 'paid' => [...], 'refunded' => [...] )
 Arr::pluck( $orders, 'total' );            // the rows' own keys kept
 Arr::pluck( $orders, 'total', 'id' );      // array( 1001 => 4999, 1002 => 1500 )
+Arr::pluck_unique( $methods, 'name' );     // array( 'Card', 'PayPal' ) -- each once, rows without it passed over
 ```
 
 Rows are arrays or objects. A row without the column gives `null` in `pluck()` and is grouped under `''` by

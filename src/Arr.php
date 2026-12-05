@@ -366,6 +366,27 @@ final class Arr {
 	}
 
 	/**
+	 * One column's distinct values, as a list.
+	 *
+	 * The ids, names or codes a set of rows mentions, each once, in the
+	 * order first met. A row without the column is passed over (as
+	 * `array_column()` passes it over), and values are compared as
+	 * `array_unique()` compares them, as strings.
+	 *
+	 *     Arr::pluck_unique( $methods, 'name' );  // [ 'Card', 'PayPal' ]
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array  $items The rows: arrays, or objects with the property.
+	 * @param string $key   The column to take.
+	 *
+	 * @return array<int, mixed>
+	 */
+	public static function pluck_unique( array $items, string $key ): array {
+		return array_values( array_unique( array_column( $items, $key ) ) );
+	}
+
+	/**
 	 * Every leaf value, as one list.
 	 *
 	 * @since 1.0.0
