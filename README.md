@@ -275,7 +275,7 @@ copied rather than required, since support does not depend on text.
 | Method | Keeps | Drops |
 |---|---|---|
 | `Cast::array( $value )` | every entry, re-indexed | nothing (`null`, `''` and `false` are an empty list) |
-| `Cast::ids( $value )` | positive integers (`absint`) | zero, duplicates, nested arrays |
+| `Cast::ids( $value )` | positive whole numbers | zero, negatives (never made positive), duplicates, anything not a whole number |
 | `Cast::strings( $value, $clean = null )` | trimmed, cleaned scalars | blanks, duplicates, nested arrays |
 
 A string that opens with `[` or `{` is read as JSON. If that JSON is broken

@@ -253,6 +253,25 @@ final class StoredValuesTest extends TestCase {
 	}
 
 	/**
+	 * A negative number is not an id, and is not turned into one.
+	 *
+	 * `absint( -7 )` is 7: a list naming -7 used to come back naming post 7.
+	 */
+	public function test_a_negative_is_dropped_not_made_positive(): void {
+		$this->assertSame( array(), Cast::ids( array( -7 ) ) );
+		$this->assertSame( array(), Cast::ids( '-7' ) );
+		$this->assertSame( array( 3 ), Cast::ids( '[-7,3]' ) );
+		$this->assertSame( array( 3 ), Cast::ids( array( '-7', ' 3 ' ) ) );
+	}
+
+	/**
+	 * Only a whole number is an id.
+	 */
+	public function test_only_a_whole_number_is_an_id(): void {
+		$this->assertSame( array( 9 ), Cast::ids( array( '7abc', 5.5, true, 9.0, '+4', '9' ) ) );
+	}
+
+	/**
 	 * A JSON list reads back the same as the array that was encoded.
 	 *
 	 * A custom column holds `wp_json_encode()` output, and a field posts the

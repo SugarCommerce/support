@@ -169,9 +169,10 @@ final class Cast {
 	 *
 	 * What an "which products" setting holds, and the shape a meta query
 	 * wants. Zeroes and duplicates are dropped, because neither is an id: nought
-	 * is an attachment or post id that resolves to nothing. Entries that are not
-	 * scalars are dropped too, rather than read as `1` the way PHP casts a
-	 * non-empty array.
+	 * is an attachment or post id that resolves to nothing. A negative number
+	 * is dropped, not turned positive: `absint( -7 )` is 7, an id nobody named.
+	 * So is anything that is not a whole number -- `'7abc'`, `5.5`, `true`,
+	 * an array -- rather than read as whatever PHP's cast makes of it.
 	 *
 	 * @since 1.0.0
 	 *
@@ -181,9 +182,36 @@ final class Cast {
 	 * @return array<int, int>
 	 */
 	public static function ids( mixed $value ): array {
-		$ids = array_map( 'absint', array_filter( self::array( $value ), 'is_scalar' ) );
+		$ids = array_map( self::id( ... ), self::array( $value ) );
 
 		return array_values( array_unique( array_filter( $ids ) ) );
+	}
+
+	/**
+	 * One entry of a list as an id, or nought when it is not one.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value One entry.
+	 *
+	 * @return int
+	 */
+	private static function id( mixed $value ): int {
+		if ( is_int( $value ) ) {
+			return max( 0, $value );
+		}
+
+		if ( is_string( $value ) ) {
+			$value = trim( $value );
+
+			return ctype_digit( $value ) ? (int) $value : 0;
+		}
+
+		if ( is_float( $value ) ) {
+			return $value >= 1 && floor( $value ) === $value ? (int) $value : 0;
+		}
+
+		return 0;
 	}
 
 	/**
