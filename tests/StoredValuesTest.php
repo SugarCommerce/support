@@ -395,4 +395,36 @@ final class StoredValuesTest extends TestCase {
 		set_transient( 'raw', 'not wrapped' );
 		$this->assertSame( 'none', Cache::get( 'raw', 'none' ), 'A value somebody else wrote is not ours.' );
 	}
+
+	/**
+	 * once() is true the first time in the period and false after, and
+	 * true again once the period has gone.
+	 */
+	public function test_once_is_true_the_first_time_in_the_period(): void {
+		$this->assertTrue( Cache::once( 'told', HOUR_IN_SECONDS ) );
+		$this->assertFalse( Cache::once( 'told', HOUR_IN_SECONDS ) );
+		$this->assertFalse( Cache::once( 'told', HOUR_IN_SECONDS ) );
+		$this->assertTrue( Cache::once( 'other', HOUR_IN_SECONDS ), 'Each key has a period of its own.' );
+
+		$this->assertSame( time() + HOUR_IN_SECONDS, $GLOBALS['wp_test_options']['_transient_timeout_told'] ?? null );
+
+		Cache::forget( 'told' );
+
+		$this->assertTrue( Cache::once( 'told', HOUR_IN_SECONDS ), 'The period over, it is first again.' );
+	}
+
+	/**
+	 * increment() counts from one, keeps the count readable through get(),
+	 * and starts again when what is kept is not a count of ours.
+	 */
+	public function test_increment_counts_and_is_read_with_get(): void {
+		$this->assertSame( 0, Cache::get( 'refused', 0 ) );
+		$this->assertSame( 1, Cache::increment( 'refused', HOUR_IN_SECONDS ) );
+		$this->assertSame( 2, Cache::increment( 'refused', HOUR_IN_SECONDS ) );
+		$this->assertSame( 3, Cache::increment( 'refused', HOUR_IN_SECONDS ) );
+		$this->assertSame( 3, Cache::get( 'refused', 0 ) );
+
+		set_transient( 'raw', 7 );
+		$this->assertSame( 1, Cache::increment( 'raw', HOUR_IN_SECONDS ), 'A value somebody else wrote is not counted on.' );
+	}
 }

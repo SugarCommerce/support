@@ -115,6 +115,58 @@ final class Cache {
 	}
 
 	/**
+	 * Whether this is the first time in the period: true once, then false
+	 * until the key expires.
+	 *
+	 * For "tell somebody about this at most once an hour": the notice is
+	 * sent when it answers true.
+	 *
+	 * Not atomic. Transients are a read and a write, so two requests in the
+	 * same instant can both be first. Good enough for keeping a log or an
+	 * inbox quiet; not a lock.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $key Transient key.
+	 * @param int    $ttl The period, in seconds.
+	 *
+	 * @return bool
+	 */
+	public static function once( string $key, int $ttl ): bool {
+		if ( self::has( $key ) ) {
+			return false;
+		}
+
+		self::set( $key, true, $ttl );
+
+		return true;
+	}
+
+	/**
+	 * Add one to a count kept for a period, and say what it now is.
+	 *
+	 * Each increment keeps the count for another `$ttl` from now, as a
+	 * transient written again does. Read it with `get( $key, 0 )`.
+	 *
+	 * Not atomic, as once(): two requests at once can both write the same
+	 * number. For a count that only has to change, not be exact.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $key Transient key.
+	 * @param int    $ttl Seconds to keep the count.
+	 *
+	 * @return int The count, one at least.
+	 */
+	public static function increment( string $key, int $ttl ): int {
+		$count = max( 0, (int) self::get( $key, 0 ) ) + 1;
+
+		self::set( $key, $count, $ttl );
+
+		return $count;
+	}
+
+	/**
 	 * Throw a value away.
 	 *
 	 * @since 1.0.0

@@ -32,10 +32,12 @@ from nothing, and its uninstall has to find every key it ever wrote. `Cache`, `C
 * Search for an autocomplete, with options ready for a select
 * Lookups that resolved are remembered for the request
 * Cache-or-compute that can store `false`
+* Once per period, and a count kept for a period
 * Delete options, transients and meta by prefix on uninstall, the underscore a literal one
 * Read stored values back as booleans, numbers, id lists and string lists
 * Cast what somebody typed to its declared type without guessing: a price, a yes/no, a date in a given format
 * The site's title as plain text, `&amp;` and all decoded
+* The site's host, and whether an address is on it, `www.` or not
 
 ## Installation
 
@@ -244,11 +246,23 @@ Cache::get( $key, 'none' ); // what is kept -- false included -- or the default
 Cache::set( $key, false );  // kept as false, not as nothing
 Cache::forget( $key );
 
+// At most once an hour: true the first time in the period, false after.
+if ( Cache::once( 'myplugin_told_' . $code, HOUR_IN_SECONDS ) ) {
+	notify_the_owner( $code );
+}
+
+// A count kept for a day: 1, 2, 3 … read back with get( $key, 0 ).
+Cache::increment( 'myplugin_refused_' . $id, DAY_IN_SECONDS );
+
 // On uninstall, take everything with you.
 Cleanup::options( 'myplugin_' );
 Cleanup::transients( 'myplugin_' );    // both halves, so nothing is orphaned
 Cleanup::meta( '_myplugin_', 'post' );
 ```
+
+`once()` and `increment()` are a read and then a write, as transients are:
+two requests in the same instant can both be first, or both write the same
+count. They keep a log quiet and make a key change; they are not locks.
 
 The prefix goes through `esc_like()`, so the underscore in `myplugin_` is a
 literal one rather than SQL's single-character wildcard. An empty prefix
@@ -310,6 +324,24 @@ use SugarCommerce\Support\Site;
 $subject = sprintf( 'Your order from %s', Site::name() );   // "Tom & Jerry", not "Tom &amp; Jerry"
 echo esc_html( Site::name() );                             // encoded once, as stored
 ```
+
+## The site's host
+
+`Site::host()` is the host of `home_url()`, lower case, `www.` kept as the site has it -- for a footer, a file name, a
+note to an API of which site sent something. `Site::is_own_url()` is the one rule for whether an address is on this
+site: the same host, case, IPv6 brackets and a leading `www.` aside, so `https://www.example.com/kits/` is the site
+`https://example.com` and `shop.example.com` is not. An address with no host is not called the site's. `same_host()` is
+the rule for any two addresses (a picture on the site's content host).
+
+```php
+Site::host();                                     // 'shop.example.com'
+Site::is_own_url( 'https://WWW.example.com/x' );  // true on example.com
+Site::is_own_url( 'https://evil.test/?example.com' ); // false: the host is what counts, not a mention
+Site::same_host( $url, content_url() );
+```
+
+A check that must mirror core's own -- `wp_http_validate_url()` trusting exactly the home host -- compares with
+`host()` itself.
 
 ## Security
 

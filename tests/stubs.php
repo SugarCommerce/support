@@ -339,3 +339,18 @@ if ( ! function_exists( 'wp_specialchars_decode' ) ) {
 		return htmlspecialchars_decode( (string) $text, $quote_style );
 	}
 }
+
+if ( ! function_exists( 'home_url' ) ) {
+	/**
+	 * The site's address is `ou_home_url`.
+	 */
+	function home_url( $path = '' ) {
+		return rtrim( (string) ( $GLOBALS['ou_home_url'] ?? 'https://shop.example.com' ), '/' ) . '/' . ltrim( (string) $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) {
+		return parse_url( (string) $url, $component );
+	}
+}
