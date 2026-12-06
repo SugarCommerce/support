@@ -323,3 +323,19 @@ if ( ! function_exists( 'wp_timezone' ) ) {
 		return new DateTimeZone( $GLOBALS['ou_timezone'] ?? 'UTC' );
 	}
 }
+
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	/**
+	 * The site's title is `ou_blogname`, stored as WordPress stores it:
+	 * escaped for HTML.
+	 */
+	function get_bloginfo( $show = '' ) {
+		return 'name' === $show ? ( $GLOBALS['ou_blogname'] ?? '' ) : '';
+	}
+}
+
+if ( ! function_exists( 'wp_specialchars_decode' ) ) {
+	function wp_specialchars_decode( $text, $quote_style = ENT_NOQUOTES ) {
+		return htmlspecialchars_decode( (string) $text, $quote_style );
+	}
+}

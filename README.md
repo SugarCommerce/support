@@ -35,6 +35,7 @@ from nothing, and its uninstall has to find every key it ever wrote. `Cache`, `C
 * Delete options, transients and meta by prefix on uninstall, the underscore a literal one
 * Read stored values back as booleans, numbers, id lists and string lists
 * Cast what somebody typed to its declared type without guessing: a price, a yes/no, a date in a given format
+* The site's title as plain text, `&amp;` and all decoded
 
 ## Installation
 
@@ -295,6 +296,19 @@ Cast::to( 'Ys', 'boolean' );                                      // WP_Error in
 Cast::to( '03/04/2026', 'date', [ 'date_format' => 'd/m/Y' ] );   // '2026-04-03'
 Cast::to( ' gbp ', 'currency' );                                  // 'GBP'
 Cast::SCALARS;                                                    // the types it knows
+```
+
+## The site's name
+
+WordPress stores the site's title escaped for HTML -- "Tom & Jerry" is `Tom &amp; Jerry`. `Site::name()` is it as it
+was typed, trimmed, for an email subject, a From name, a file or a field sent to an API. In HTML, escape it as any
+other text.
+
+```php
+use SugarCommerce\Support\Site;
+
+$subject = sprintf( 'Your order from %s', Site::name() );   // "Tom & Jerry", not "Tom &amp; Jerry"
+echo esc_html( Site::name() );                             // encoded once, as stored
 ```
 
 ## Security
