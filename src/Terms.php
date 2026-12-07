@@ -15,8 +15,6 @@ namespace SugarCommerce\Support;
 use WP_Term;
 
 /**
- * Class Terms
- *
  * The same problem as posts and a sharper edge: get_term_by() takes the field
  * as an argument, so calling it means deciding first whether the thing in your
  * hand is an id, a slug or a name. A CSV column headed "category" contains all

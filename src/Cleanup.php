@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Support;
 
 /**
- * Class Cleanup
- *
  * Uninstalling means deleting every option and transient a plugin created, and
  * core gives you no way to ask for them: `delete_option()` takes one name, and
  * a plugin with forty settings does not know all forty by the time somebody

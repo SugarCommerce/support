@@ -17,8 +17,6 @@ use Exception;
 use WP_Error;
 
 /**
- * Class Cast
- *
  * Options and meta come back as strings, because that is how they went into
  * the database. A checkbox saved as `1` reads back as `"1"`, and a setting
  * that has been through JSON somewhere carries `"false"` -- which PHP reads as

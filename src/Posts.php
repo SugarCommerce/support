@@ -15,8 +15,6 @@ namespace SugarCommerce\Support;
 use WP_Post;
 
 /**
- * Class Posts
- *
  * A post arrives as an id from one place, a slug from a URL, a title from a
  * CSV, and a WP_Post from a hook. Core has a different function for each --
  * get_post(), get_page_by_path(), a WP_Query with `title` -- and each returns

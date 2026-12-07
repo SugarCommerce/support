@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Support;
 
 /**
- * Class Site
- *
  * WordPress keeps the site's title the way it keeps a post's title, ready
  * for a web page: "Tom & Jerry" is stored as `Tom &amp; Jerry`. That is
  * right in HTML and wrong everywhere else -- an email subject, a From

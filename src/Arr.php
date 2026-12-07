@@ -15,8 +15,6 @@ namespace SugarCommerce\Support;
 use Stringable;
 
 /**
- * Class Arr
- *
  * Reading and writing down dotted paths, picking and dropping keys, sorting,
  * grouping and plucking rows, inserting next to a key, comparing two lists,
  * and turning a key-value map into the `{value, label}` options a select

@@ -15,8 +15,6 @@ namespace SugarCommerce\Support;
 use WP_User;
 
 /**
- * Class Users
- *
  * A user arrives as an id from a post, an email from a checkout, a login from
  * a form, and a WP_User from a hook. get_user_by() wants to be told which.
  *

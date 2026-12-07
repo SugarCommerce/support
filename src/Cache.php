@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Support;
 
 /**
- * Class Cache
- *
  * The one transient operation core does not have: fetch it, or work it out and
  * keep it.
  *
