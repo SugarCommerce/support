@@ -102,6 +102,7 @@ final class Site {
 	 * @param string $url The address.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function host_of( string $url ): string {
 		return strtolower( (string) wp_parse_url( trim( $url ), PHP_URL_HOST ) );
@@ -113,6 +114,7 @@ final class Site {
 	 * @param string $host A lower-case host.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function bare( string $host ): string {
 		$host = trim( $host, '[]' );

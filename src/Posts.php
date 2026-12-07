@@ -262,6 +262,7 @@ final class Posts {
 	 * @param string|string[] $status    The statuses to accept.
 	 *
 	 * @return WP_Post|null
+	 * @since 1.0.0
 	 */
 	private static function load( int $id, string|array $post_type, string|array $status ): ?WP_Post {
 		$post = get_post( $id );
@@ -277,6 +278,7 @@ final class Posts {
 	 * @param string|string[] $status    The statuses to accept.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function matches( WP_Post $post, string|array $post_type, string|array $status ): bool {
 		$types    = (array) $post_type;

@@ -224,6 +224,7 @@ final class Terms {
 	 * @param mixed $term Whatever came back.
 	 *
 	 * @return WP_Term|null
+	 * @since 1.0.0
 	 */
 	private static function clean( mixed $term ): ?WP_Term {
 		return $term instanceof WP_Term ? $term : null;

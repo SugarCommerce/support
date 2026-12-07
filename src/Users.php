@@ -328,6 +328,7 @@ final class Users {
 	 * @param mixed $user Whatever came back.
 	 *
 	 * @return WP_User|null
+	 * @since 1.0.0
 	 */
 	private static function clean( mixed $user ): ?WP_User {
 		return $user instanceof WP_User ? $user : null;

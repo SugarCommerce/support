@@ -305,6 +305,7 @@ final class Cast {
 	 * @param mixed $value The raw cell.
 	 *
 	 * @return float|mixed
+	 * @since 1.0.0
 	 */
 	private static function number( mixed $value ): mixed {
 		$cleaned = preg_replace( '/[^\d.\-+eE]/', '', (string) $value ) ?? '';
@@ -327,6 +328,7 @@ final class Cast {
 	 * @param mixed $value The raw cell.
 	 *
 	 * @return int|mixed
+	 * @since 1.0.0
 	 */
 	private static function integer( mixed $value ): mixed {
 		$cleaned = preg_replace( '/[^\d.\-+]/', '', (string) $value ) ?? '';
@@ -349,6 +351,7 @@ final class Cast {
 	 * @param mixed $value The raw cell.
 	 *
 	 * @return bool|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function boolean( mixed $value ): bool|WP_Error {
 		if ( is_bool( $value ) ) {
@@ -390,6 +393,7 @@ final class Cast {
 	 * @param string               $format What to write it back as.
 	 *
 	 * @return string|mixed
+	 * @since 1.0.0
 	 */
 	private static function date( string $value, array $field, string $format ): mixed {
 		$expected = (string) ( $field['date_format'] ?? '' );

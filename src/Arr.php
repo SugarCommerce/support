@@ -639,6 +639,7 @@ final class Arr {
 	 * @param string $key The column.
 	 *
 	 * @return mixed Null when the row has no such column.
+	 * @since 1.0.0
 	 */
 	private static function column( mixed $row, string $key ): mixed {
 		if ( is_array( $row ) ) {
@@ -661,6 +662,7 @@ final class Arr {
 	 * @param string $key The key.
 	 *
 	 * @return int|string
+	 * @since 1.0.0
 	 */
 	private static function normalize_key( string $key ): int|string {
 		return ( (string) (int) $key === $key ) ? (int) $key : $key;
