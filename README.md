@@ -354,7 +354,7 @@ A check that must mirror core's own -- `wp_http_validate_url()` trusting exactly
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later. `Arr` is plain PHP but for `to_string()`, which writes a nested array with `wp_json_encode()`
+* WordPress 7.2 or later. `Arr` is plain PHP but for `to_string()`, which writes a nested array with `wp_json_encode()`
 
 ## License
 
