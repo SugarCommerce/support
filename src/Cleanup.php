@@ -159,4 +159,109 @@ final class Cleanup {
 
 		return $deleted;
 	}
+
+	/**
+	 * Remove named keys from an option that holds an array.
+	 *
+	 * For a plugin whose settings live inside another plugin's array -- an
+	 * Easy Digital Downloads extension's keys in `edd_settings`, say. The
+	 * option itself stays, with everything else in it; only the keys named
+	 * go, in one `update_option()`. Nothing is written when none of them
+	 * was there.
+	 *
+	 * `update_option()` is called without an autoload argument, which keeps
+	 * whatever autoload the row already has: a settings array every page
+	 * reads stays autoloaded.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string            $option The option's name, e.g. `edd_settings`.
+	 * @param array<int, mixed> $keys   The keys to remove. Non-scalar entries are passed over.
+	 *
+	 * @return int How many keys were removed. 0 when the option is missing or not an array.
+	 */
+	public static function option_keys( string $option, array $keys ): int {
+		// Keyed by name, as strings: PHP stores the key '5' as the int 5, so
+		// both spellings have to find it.
+		$names = array();
+
+		foreach ( $keys as $key ) {
+			if ( is_string( $key ) || is_int( $key ) ) {
+				$names[ (string) $key ] = true;
+			}
+		}
+
+		if ( array() === $names ) {
+			return 0;
+		}
+
+		return self::remove_from_option(
+			$option,
+			static fn( int|string $key ): bool => isset( $names[ (string) $key ] )
+		);
+	}
+
+	/**
+	 * Remove every key that begins with a prefix from an option that holds an
+	 * array.
+	 *
+	 * The same as option_keys(), for a plugin that prefixes its settings and
+	 * no longer knows every one it wrote. The prefix is matched as written,
+	 * case and all; an empty one removes nothing.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $option The option's name, e.g. `edd_settings`.
+	 * @param string $prefix The prefix, e.g. `myplugin_`.
+	 *
+	 * @return int How many keys were removed. 0 when the option is missing or not an array.
+	 */
+	public static function option_keys_by_prefix( string $option, string $prefix ): int {
+		if ( '' === trim( $prefix ) ) {
+			return 0;
+		}
+
+		return self::remove_from_option(
+			$option,
+			static fn( int|string $key ): bool => str_starts_with( (string) $key, $prefix )
+		);
+	}
+
+	/**
+	 * Drop the keys a test picks from an array option, and save it once.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string   $option The option's name.
+	 * @param callable $remove Given a key, true when it goes.
+	 *
+	 * @return int How many keys were removed.
+	 */
+	private static function remove_from_option( string $option, callable $remove ): int {
+		if ( '' === trim( $option ) ) {
+			return 0;
+		}
+
+		$value = get_option( $option, null );
+
+		if ( ! is_array( $value ) ) {
+			return 0;
+		}
+
+		$kept = array();
+
+		foreach ( $value as $key => $entry ) {
+			if ( ! $remove( $key ) ) {
+				$kept[ $key ] = $entry;
+			}
+		}
+
+		$removed = count( $value ) - count( $kept );
+
+		if ( $removed > 0 ) {
+			update_option( $option, $kept );
+		}
+
+		return $removed;
+	}
 }

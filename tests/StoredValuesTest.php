@@ -427,4 +427,80 @@ final class StoredValuesTest extends TestCase {
 		set_transient( 'raw', 7 );
 		$this->assertSame( 1, Cache::increment( 'raw', HOUR_IN_SECONDS ), 'A value somebody else wrote is not counted on.' );
 	}
+
+	/**
+	 * Named keys leave an array option; the rest of it stays.
+	 */
+	public function test_named_keys_leave_an_array_option(): void {
+		update_option(
+			'edd_settings',
+			array(
+				'currency'      => 'GBP',
+				'myplugin_mode' => 'live',
+				'myplugin_days' => 7,
+				5               => 'five',
+			)
+		);
+
+		$this->assertSame( 3, Cleanup::option_keys( 'edd_settings', array( 'myplugin_mode', 'myplugin_days', '5', 'not_there' ) ) );
+		$this->assertSame( array( 'currency' => 'GBP' ), get_option( 'edd_settings' ) );
+	}
+
+	/**
+	 * Keys by prefix leave, the underscore literal and the case as written.
+	 */
+	public function test_keys_by_prefix_leave_an_array_option(): void {
+		update_option(
+			'edd_settings',
+			array(
+				'currency'      => 'GBP',
+				'myplugin_mode' => 'live',
+				'mypluginXmode' => 'kept',
+				'MYPLUGIN_mode' => 'kept',
+			)
+		);
+
+		$this->assertSame( 1, Cleanup::option_keys_by_prefix( 'edd_settings', 'myplugin_' ) );
+		$this->assertSame(
+			array(
+				'currency'      => 'GBP',
+				'mypluginXmode' => 'kept',
+				'MYPLUGIN_mode' => 'kept',
+			),
+			get_option( 'edd_settings' )
+		);
+	}
+
+	/**
+	 * A missing option, one that is not an array, an empty prefix or an
+	 * empty list changes nothing and writes nothing.
+	 */
+	public function test_option_keys_without_anything_to_remove_write_nothing(): void {
+		$this->assertSame( 0, Cleanup::option_keys( 'missing', array( 'a' ) ) );
+		$this->assertFalse( get_option( 'missing' ), 'A missing option was created.' );
+
+		update_option( 'scalar', 'text' );
+		$this->assertSame( 0, Cleanup::option_keys( 'scalar', array( 'a' ) ) );
+		$this->assertSame( 0, Cleanup::option_keys_by_prefix( 'scalar', 't' ) );
+		$this->assertSame( 'text', get_option( 'scalar' ) );
+
+		update_option( 'settings', array( 'a' => 1 ) );
+		$this->assertSame( 0, Cleanup::option_keys( 'settings', array() ) );
+		$this->assertSame( 0, Cleanup::option_keys( 'settings', array( array( 'a' ), null ) ) );
+		$this->assertSame( 0, Cleanup::option_keys_by_prefix( 'settings', '' ) );
+		$this->assertSame( 0, Cleanup::option_keys_by_prefix( 'settings', '  ' ) );
+		$this->assertSame( 0, Cleanup::option_keys( '', array( 'a' ) ) );
+		$this->assertSame( array( 'a' => 1 ), get_option( 'settings' ) );
+	}
+
+	/**
+	 * Removing the last key leaves an empty array, not a deleted option:
+	 * the plugin that owns the option still reads an array.
+	 */
+	public function test_removing_the_last_key_keeps_the_option(): void {
+		update_option( 'settings', array( 'a' => 1 ) );
+
+		$this->assertSame( 1, Cleanup::option_keys( 'settings', array( 'a' ) ) );
+		$this->assertSame( array(), get_option( 'settings' ) );
+	}
 }

@@ -34,6 +34,7 @@ from nothing, and its uninstall has to find every key it ever wrote. `Cache`, `C
 * Cache-or-compute that can store `false`
 * Once per period, and a count kept for a period
 * Delete options, transients and meta by prefix on uninstall, the underscore a literal one
+* Take your keys out of another plugin's settings array, by name or prefix, in one write
 * Read stored values back as booleans, numbers, id lists and string lists
 * Cast what somebody typed to its declared type without guessing: a price, a yes/no, a date in a given format
 * The site's title as plain text, `&amp;` and all decoded
@@ -258,7 +259,15 @@ Cache::increment( 'myplugin_refused_' . $id, DAY_IN_SECONDS );
 Cleanup::options( 'myplugin_' );
 Cleanup::transients( 'myplugin_' );    // both halves, so nothing is orphaned
 Cleanup::meta( '_myplugin_', 'post' );
+
+// Settings kept inside another plugin's array, such as EDD's.
+Cleanup::option_keys( 'edd_settings', array( 'myplugin_mode', 'myplugin_days' ) );
+Cleanup::option_keys_by_prefix( 'edd_settings', 'myplugin_' );
 ```
+
+`option_keys()` and `option_keys_by_prefix()` return how many keys went. The rest of the array stays, and the option
+is written once, only when something was removed, keeping its autoload as it was. A missing option, one that is not an
+array, or an empty prefix is left alone and returns 0. Removing the last key leaves an empty array, not a deleted option.
 
 `once()` and `increment()` are a read and then a write, as transients are:
 two requests in the same instant can both be first, or both write the same
