@@ -90,6 +90,9 @@ final class CastToTest extends TestCase {
 		$this->assertSame( '2026-03-04', Cast::to( '03/04/2026', 'date' ) );
 		$this->assertSame( '2026-04-03', Cast::to( '03/04/2026', 'date', [ 'date_format' => 'd/m/Y' ] ) );
 		$this->assertSame( '2026-13-45', Cast::to( '2026-13-45', 'date', [ 'date_format' => 'Y-m-d' ] ), 'Rolled forward into 2027.' );
+
+		// A stray NUL byte: PHP throws on one here rather than returning false.
+		$this->assertSame( "03/04\0/2026", Cast::to( "03/04\0/2026", 'date', [ 'date_format' => 'd/m/Y' ] ) );
 		$this->assertSame( 'not a date', Cast::to( 'not a date', 'date' ) );
 	}
 

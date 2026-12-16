@@ -14,6 +14,7 @@ namespace SugarCommerce\Support;
 
 use DateTimeImmutable;
 use Exception;
+use ValueError;
 use WP_Error;
 
 /**
@@ -403,7 +404,12 @@ final class Cast {
 		// how 03/04/2026 imports as the fourth of March in one file and the
 		// third of April in the next.
 		if ( '' !== $expected ) {
-			$parsed = DateTimeImmutable::createFromFormat( '!' . $expected, $value, $timezone );
+			try {
+				$parsed = DateTimeImmutable::createFromFormat( '!' . $expected, $value, $timezone );
+			} catch ( ValueError ) {
+				// A NUL byte in the value, which is not a date either.
+				return $value;
+			}
 
 			// Round-tripped, because createFromFormat is lenient: it reads
 			// 2026-13-45 against Y-m-d and rolls it forward into 2027. A
