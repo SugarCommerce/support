@@ -268,6 +268,7 @@ Cleanup::option_keys_by_prefix( 'edd_settings', 'myplugin_' );
 `option_keys()` and `option_keys_by_prefix()` return how many keys went. The rest of the array stays, and the option
 is written once, only when something was removed, keeping its autoload as it was. A missing option, one that is not an
 array, or an empty prefix is left alone and returns 0. Removing the last key leaves an empty array, not a deleted option.
+The write goes past the sanitizer the option's own plugin registered: EDD's would put the keys straight back.
 
 `once()` and `increment()` are a read and then a write, as transients are:
 two requests in the same instant can both be first, or both write the same

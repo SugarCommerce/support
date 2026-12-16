@@ -503,4 +503,32 @@ final class StoredValuesTest extends TestCase {
 		$this->assertSame( 1, Cleanup::option_keys( 'settings', array( 'a' ) ) );
 		$this->assertSame( array(), get_option( 'settings' ) );
 	}
+
+	/**
+	 * EDD registers edd_settings with a sanitizer that starts from the
+	 * settings it already holds and lays the posted ones over them, so a key
+	 * left out came straight back -- and a deleted plugin's API keys stayed
+	 * in the database while option_keys() said they had gone.
+	 */
+	public function test_a_sanitizer_that_merges_the_old_settings_cannot_put_the_keys_back(): void {
+		$stored = array(
+			'currency'        => 'GBP',
+			'myplugin_secret' => 'sk_123',
+		);
+
+		update_option( 'edd_settings', $stored );
+
+		$merge = static fn( mixed $value ): array => array_merge( $stored, (array) $value );
+		add_filter( 'sanitize_option_edd_settings', $merge );
+
+		$this->assertSame( 1, Cleanup::option_keys( 'edd_settings', array( 'myplugin_secret' ) ) );
+		$this->assertSame( array( 'currency' => 'GBP' ), get_option( 'edd_settings' ) );
+
+		// The sanitizer is back in charge of the next write.
+		update_option( 'edd_settings', array() );
+		$this->assertSame( $stored, get_option( 'edd_settings' ) );
+
+		$this->assertSame( 1, Cleanup::option_keys_by_prefix( 'edd_settings', 'myplugin_' ) );
+		$this->assertSame( array( 'currency' => 'GBP' ), get_option( 'edd_settings' ) );
+	}
 }

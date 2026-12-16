@@ -259,9 +259,39 @@ final class Cleanup {
 		$removed = count( $value ) - count( $kept );
 
 		if ( $removed > 0 ) {
-			update_option( $option, $kept );
+			self::write_option( $option, $kept );
 		}
 
 		return $removed;
+	}
+
+	/**
+	 * Save an option exactly as given, whatever sanitizer it is registered with.
+	 *
+	 * On the plugins screen admin_init has run, so another plugin's settings
+	 * carry the sanitizer it gave register_setting(). Easy Digital
+	 * Downloads' begins with the settings it has in memory and lays what it
+	 * is given over them: a key left out comes back, update_option() sees no
+	 * change, and an API key outlives the plugin that stored it. What is
+	 * written here was in the option already, so it has been through that
+	 * sanitizer once.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string                   $option The option's name.
+	 * @param array<int|string, mixed> $value  What to store.
+	 *
+	 * @return void
+	 */
+	private static function write_option( string $option, array $value ): void {
+		$exact = static fn(): array => $value;
+
+		add_filter( "sanitize_option_{$option}", $exact, PHP_INT_MAX );
+
+		try {
+			update_option( $option, $value );
+		} finally {
+			remove_filter( "sanitize_option_{$option}", $exact, PHP_INT_MAX );
+		}
 	}
 }

@@ -23,6 +23,7 @@ if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
 function wp_test_reset(): void {
 	$GLOBALS['wp_test_options'] = [];
 	$GLOBALS['wp_test_meta']    = [];
+	$GLOBALS['wp_test_filters'] = [];
 	$GLOBALS['wpdb']            = new Test_WPDB();
 }
 
@@ -112,6 +113,45 @@ class Test_WPDB {
 }
 
 
+/* ─── Filters, so an option can have the sanitizer register_setting() gives it ─── */
+
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( $hook, $callback, $priority = 10, $accepted_args = 1 ) {
+		$GLOBALS['wp_test_filters'][ $hook ][ $priority ][] = $callback;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( $hook, $callback, $priority = 10 ) {
+		$at = array_search( $callback, $GLOBALS['wp_test_filters'][ $hook ][ $priority ] ?? [], true );
+
+		if ( false === $at ) {
+			return false;
+		}
+
+		unset( $GLOBALS['wp_test_filters'][ $hook ][ $priority ][ $at ] );
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( $hook, $value, ...$args ) {
+		$priorities = $GLOBALS['wp_test_filters'][ $hook ] ?? [];
+		ksort( $priorities );
+
+		foreach ( $priorities as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$value = $callback( $value );
+			}
+		}
+
+		return $value;
+	}
+}
+
 /* ─── Options, transients and meta ─────────────────────────────────── */
 
 if ( ! function_exists( 'get_option' ) ) {
@@ -122,7 +162,8 @@ if ( ! function_exists( 'get_option' ) ) {
 
 if ( ! function_exists( 'update_option' ) ) {
 	function update_option( $name, $value, $autoload = null ) {
-		$GLOBALS['wp_test_options'][ $name ] = $value;
+		// As core's sanitize_option() does, on every write.
+		$GLOBALS['wp_test_options'][ $name ] = apply_filters( 'sanitize_option_' . $name, $value, $name, $value );
 
 		return true;
 	}
