@@ -97,12 +97,20 @@ final class Site {
 	/**
 	 * An address's host, lower case.
 	 *
+	 * None for an address with a backslash before its query: a browser
+	 * reads one as a slash and PHP does not, so in
+	 * `https://evil.test\@example.com/` they see two different hosts.
+	 *
 	 * @param string $url The address.
 	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
 	private static function host_of( string $url ): string {
+		if ( str_contains( substr( $url, 0, strcspn( $url, '?#' ) ), '\\' ) ) {
+			return '';
+		}
+
 		return strtolower( (string) wp_parse_url( trim( $url ), PHP_URL_HOST ) );
 	}
 

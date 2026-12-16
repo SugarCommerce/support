@@ -74,6 +74,11 @@ final class SiteTest extends TestCase {
 		$this->assertFalse( Site::is_own_url( 'https://evil.test/example.com' ) );
 		$this->assertFalse( Site::is_own_url( '/kits/' ), 'No host, no answer of yes.' );
 		$this->assertFalse( Site::is_own_url( '' ) );
+
+		// A browser reads the backslash as a slash and goes to evil.test; PHP
+		// reads all before the @ as a user name.
+		$this->assertFalse( Site::is_own_url( 'https://evil.test\\@example.com/' ) );
+		$this->assertTrue( Site::is_own_url( 'https://example.com/?s=a\\b' ), 'In the query it is only a character.' );
 	}
 
 	public function test_same_host_sets_brackets_aside(): void {
