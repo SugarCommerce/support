@@ -1,6 +1,6 @@
 {
     "name": "sugarcommerce/support",
-    "description": "The array moves every plugin writes again -- dotted paths, grouping, plucking, select options -- finding a post, term or user from whatever somebody typed, a cache that can keep false, cleanup by prefix on uninstall, and reading stored values back as what they were.",
+    "description": "Array and lookup helpers shared by WordPress plugins.",
     "homepage": "https://github.com/SugarCommerce/support",
     "type": "library",
     "license": "GPL-2.0-or-later",
