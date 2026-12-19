@@ -25,7 +25,7 @@ use WP_Error;
  *
  * to() is the strict reading of a value somebody typed -- a CSV cell, a form
  * field -- as a declared type: forgiving about how it is written, never
- * guessing what it means. sugarcommerce/importers casts every cell with it.
+ * guessing what it means. sugarcommerce/imports casts every cell with it.
  *
  * @since 1.0.0
  */
