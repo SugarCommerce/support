@@ -311,7 +311,7 @@ what it means. A value it cannot read is handed back untouched for the caller
 to refuse, never turned into `0` or `false`; a yes/no that is neither is a
 `WP_Error`. Dates are read and written in the site's timezone, and a declared
 `date_format` is held to exactly (`2026-13-45` is not rolled into 2027).
-sugarcommerce/importers casts every cell with it.
+sugarcommerce/imports casts every cell with it.
 
 ```php
 Cast::to( '£1,299.00', 'number' );                                // 1299.0
