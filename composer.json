@@ -23,8 +23,7 @@
         "lookup",
         "transients",
         "cache",
-        "uninstall",
-        "cast"
+        "uninstall"
     ],
     "require": {
         "php": ">=8.3"

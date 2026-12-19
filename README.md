@@ -1,7 +1,7 @@
 # Support
 
 The array moves every plugin writes again, finding a post, term or user from whatever somebody typed, and the
-stored-value helpers: a cache that can keep `false`, cleanup by prefix, and casts back from the options table.
+stored-value helpers: a cache that can keep `false` and cleanup by prefix.
 
 ## What it does
 
@@ -14,8 +14,8 @@ from a URL, a title from a CSV, an email from a checkout, a `WP_Post` from a hoo
 each and a different kind of nothing when it misses -- `false`, `null`, or a `WP_Error`, which is truthy. `Posts`,
 `Terms` and `Users` take any of them and answer with the object or `null`.
 
-And everything a plugin keeps in the options table comes back a string, its transients cannot tell a cached `false`
-from nothing, and its uninstall has to find every key it ever wrote. `Cache`, `Cast` and `Cleanup` do those three.
+And a plugin's transients cannot tell a cached `false` from nothing, and its uninstall has to find every key it ever
+wrote. `Cache` and `Cleanup` do those two. Reading a stored value back as its type is `sugarcommerce/sanitize`'s `Cast`.
 
 ## Features
 
@@ -35,8 +35,6 @@ from nothing, and its uninstall has to find every key it ever wrote. `Cache`, `C
 * Once per period, and a count kept for a period
 * Delete options, transients and meta by prefix on uninstall, the underscore a literal one
 * Take your keys out of another plugin's settings array, by name or prefix, in one write
-* Read stored values back as booleans, numbers, id lists and string lists
-* Cast what somebody typed to its declared type without guessing: a price, a yes/no, a date in a given format
 * The site's title as plain text, `&amp;` and all decoded
 * The site's host, and whether an address is on it, `www.` or not
 
@@ -227,7 +225,7 @@ two customers called John Smith are otherwise the same option. Posts are searche
 These are for a quick server-side lookup. A paginated, REST-backed picker is `sugarcommerce/fields`'
 `Search\PostSource`, `TermSource` and `UserSource`.
 
-## Cache, cleanup and casts
+## Cache and cleanup
 
 `get_transient()` returns `false` both when nothing is cached and when the
 cached value *is* `false`, so the cache-or-compute pattern gets written by
@@ -236,7 +234,6 @@ value so the two are distinguishable.
 
 ```php
 use SugarCommerce\Support\Cache;
-use SugarCommerce\Support\Cast;
 use SugarCommerce\Support\Cleanup;
 
 // Computed once an hour, and it can legitimately return false.
@@ -277,50 +274,6 @@ count. They keep a log quiet and make a key change; they are not locks.
 The prefix goes through `esc_like()`, so the underscore in `myplugin_` is a
 literal one rather than SQL's single-character wildcard. An empty prefix
 deletes nothing, and a meta type core has no table for deletes nothing.
-
-Anything out of the options table is a string. `Cast` reads it back as what it
-was meant to be:
-
-```php
-Cast::bool( 'false' );                 // false -- PHP says true
-Cast::bool( 'banana' );                // false -- only a clear yes is true
-Cast::int( get_option( 'limit' ), 5 );
-Cast::ids( '[5,"7",0,5]' );            // [5, 7] from a JSON column
-Cast::ids( '5, 7' );                   // [5, 7] from typed text
-Cast::strings( $row->features, 'sanitize_text_field' );
-```
-
-`Cast::bool()` is true only for a clear yes: true, 1, or `"1"`, `"true"`,
-`"yes"`, `"y"`, `"on"` or `"t"` in any case, with space round it -- the words
-`Cast::to()` reads a Yes/No column with. Anything else is false, `"banana"`
-and `2` included. It is the rule of sugarcommerce/text's `Booleans::truthy()`,
-copied rather than required, since support does not depend on text.
-
-| Method | Keeps | Drops |
-|---|---|---|
-| `Cast::array( $value )` | every entry, re-indexed | nothing (`null`, `''` and `false` are an empty list) |
-| `Cast::ids( $value )` | positive whole numbers | zero, negatives (never made positive), duplicates, anything not a whole number |
-| `Cast::strings( $value, $clean = null )` | trimmed, cleaned scalars | blanks, duplicates, nested arrays |
-
-A string that opens with `[` or `{` is read as JSON. If that JSON is broken
-the list is empty rather than a comma split of the brackets.
-
-What somebody typed -- a CSV cell, a form field -- is cast to the type it is
-declared as with `Cast::to()`: forgiving about how it is written, strict about
-what it means. A value it cannot read is handed back untouched for the caller
-to refuse, never turned into `0` or `false`; a yes/no that is neither is a
-`WP_Error`. Dates are read and written in the site's timezone, and a declared
-`date_format` is held to exactly (`2026-13-45` is not rolled into 2027).
-sugarcommerce/imports casts every cell with it.
-
-```php
-Cast::to( '£1,299.00', 'number' );                                // 1299.0
-Cast::to( '12.00', 'integer' );                                   // 12; '12.9' comes back as it was
-Cast::to( 'Ys', 'boolean' );                                      // WP_Error invalid_boolean
-Cast::to( '03/04/2026', 'date', [ 'date_format' => 'd/m/Y' ] );   // '2026-04-03'
-Cast::to( ' gbp ', 'currency' );                                  // 'GBP'
-Cast::SCALARS;                                                    // the types it knows
-```
 
 ## The site's name
 

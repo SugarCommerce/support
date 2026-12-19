@@ -315,14 +315,6 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
-if ( ! function_exists( 'wp_timezone' ) ) {
-	/**
-	 * The site's timezone: `ou_timezone`, UTC when unset.
-	 */
-	function wp_timezone() {
-		return new DateTimeZone( $GLOBALS['ou_timezone'] ?? 'UTC' );
-	}
-}
 
 if ( ! function_exists( 'get_bloginfo' ) ) {
 	/**

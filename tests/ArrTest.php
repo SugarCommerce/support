@@ -172,13 +172,6 @@ final class ArrTest extends TestCase {
 	}
 
 	/**
-	 * Cast::ids keeps positive whole numbers, each once.
-	 */
-	public function test_ids_from_a_list(): void {
-		$this->assertSame( array( 3, 1, 7 ), \SugarCommerce\Support\Cast::ids( array( '3', 1, 0, '', null, 3, '7', array( 9 ) ) ) );
-	}
-
-	/**
 	 * pluck lifts a column out.
 	 */
 	public function test_pluck_lifts_a_column(): void {
